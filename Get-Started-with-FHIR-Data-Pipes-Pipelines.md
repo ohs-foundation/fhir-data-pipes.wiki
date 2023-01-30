@@ -1,6 +1,9 @@
-The [pipelines](https://github.com/google/fhir-data-pipes/blob/master/pipelines/) directory contains code to transform data from a HAPI FHIR server
+The [pipelines](https://github.com/google/fhir-data-pipes/blob/master/pipelines/)
+directory contains code to transform data from a HAPI FHIR server
 to either [Apache Parquet files](https://parquet.apache.org) for analysis or
 another FHIR store for data integration.
+
+[See this page if you are using OpenMRS](https://github.com/google/fhir-data-pipes/wiki/OpenMRS-Pipelines-(deprecated)).
 
 There are two options for reading the source FHIR server:
 
@@ -112,14 +115,15 @@ These parameters are used regardless of the type of pipeline run.
 
 ### JDBC source parameters
 
-*   `fhirDatabaseConfigPath` - Path to the FHIR database config for Jdbc mode.
+*   `fhirDatabaseConfigPath` - Path to the FHIR database config for JDBC mode.
     Default: `../utils/hapi-postgres-config.json`
 *   `jdbcModeHapi` - If true, uses JDBC mode for a HAPI source server. Default:
     `false`
 *   `jdbcFetchSize` - The fetch size of each JDBC database query. Default:
     `10000`
-*   `jdbcMaxPoolSize` - 50
-*   `jdbcDriverClass` - org.postgresql.Driver
+*   `jdbcMaxPoolSize` - The maximum number of database connections. Default:
+    `50`
+*   `jdbcDriverClass` - The JDBC driver to use. Default: `com.mysql.cj.jdbc.Driver`
 
 ### Parquet output parameters
 
@@ -156,4 +160,4 @@ avoid some of the memory issues of Direct runner.
 
 ## How to query the data warehouse
 
-See [`dwh` directory](../dwh).
+See [`dwh` directory](https://github.com/google/fhir-data-pipes/blob/master/dwh).
