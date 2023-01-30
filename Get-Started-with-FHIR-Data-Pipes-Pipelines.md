@@ -43,7 +43,7 @@ options used for reading the source FHIR server and transforming the data depend
 on the parameters used. You can output to Parquet files and a FHIR server at the
 same time by including the parameters for both.
 
-These examples are set up to work with [local test servers]().
+These examples are set up to work with [local test servers](https://github.com/google/fhir-data-pipes/wiki/Try-the-pipelines-using-local-test-servers).
 
 ### FHIR Search to Parquet files
 
