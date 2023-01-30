@@ -1,0 +1,159 @@
+The [pipelines](https://github.com/google/fhir-data-pipes/blob/master/pipelines/) directory contains code to transform data from a HAPI FHIR server
+to either [Apache Parquet files](https://parquet.apache.org) for analysis or
+another FHIR store for data integration.
+
+There are two options for reading the source FHIR server:
+
+*   Batch mode (FHIR): This mode uses FHIR Search APIs to select resources to
+    copy, retrieves them as FHIR resources, and transfers the data via FHIR APIs
+    or Parquet files.
+*   Batch mode (JDBC): This mode uses the [Java Database Connectivity (JDBC)
+    API](https://docs.oracle.com/javase/8/docs/technotes/guides/jdbc/) to read
+    FHIR resources directly from the Postgres database of a HAPI FHIR server,
+    and transfers the data.
+
+There are two options for transforming the data:
+
+*   Parquet: Outputs the FHIR resources as Parquet files.
+*   FHIR: Copies the FHIR resources to another FHIR server using FHIR APIs.
+
+## Setup
+
+1.  [Clone](https://docs.github.com/en/github/creating-cloning-and-archiving-repositories/cloning-a-repository)
+    the [FHIR Data Pipes](https://github.com/google/fhir-data-pipes) project to
+    your machine.
+1.  Set the `utils` directory to world-readable: `chmod -R 755 ./utils`.
+1.  Build binaries by running `mvn clean install` from the root directory of the
+    repository.
+
+## Run the pipeline
+
+One way to run a pipeline directly is with the `java` command:
+
+```
+java -cp ./pipelines/batch/target/batch-bundled-0.1.0-SNAPSHOT.jar \
+    org.openmrs.analytics.FhirEtl
+```
+
+Add the necessary parameters depending on your use case, as seen below. The
+options used for reading the source FHIR server and transforming the data depend
+on the parameters used. You can output to Parquet files and a FHIR server at the
+same time by including the parameters for both.
+
+These examples are set up to work with [local test servers]().
+
+### FHIR Search to Parquet files
+
+The pipeline will use FHIR Search to fetch data as long as `jdbcModeEnabled` is
+unset or false. Parquet files are output since `outputParquetPath` is set.
+
+Example run:
+
+```shell
+java -cp ./pipelines/batch/target/batch-bundled-0.1.0-SNAPSHOT.jar \
+    org.openmrs.analytics.FhirEtl \
+    --fhirServerUrl=http://localhost:8091/fhir \
+    --outputParquetPath=/tmp/TEST/ \
+    --resourceList=Patient,Encounter,Observation --batchSize=20
+```
+
+### HAPI FHIR JDBC to a FHIR server
+
+To use JDBC, create a copy of
+[hapi-postgres-config.json](https://github.com/google/fhir-data-pipes/utils/hapi-postgres-config.json)
+and edit the values to match your database server.
+
+Include the following environment variables:
+*   `jdbcModeEnabled=true`
+*   `fhirDatabaseConfigPath`, set to to your config file
+
+To use JDBC with a HAPI FHIR server using Postgres, also include:
+*   `jdbcModeHapi=true`
+*   `jdbcDriverClass=org.postgresql.Driver`
+
+Example run:
+
+```shell
+java -cp ./pipelines/batch/target/batch-bundled-0.1.0-SNAPSHOT.jar \
+    org.openmrs.analytics.FhirEtl \
+    --fhirServerUrl=http://localhost:8091/fhir \
+    --resourceList=Patient,Encounter,Observation \
+    --fhirDatabaseConfigPath=./utils/hapi-postgres-config.json \
+    --jdbcModeEnabled=true --jdbcModeHapi=true \
+    --jdbcMaxPoolSize=50 --jdbcFetchSize=1000 \
+    --jdbcDriverClass=org.postgresql.Driver \
+    --fhirSinkPath=http://localhost:8099/fhir \
+    --sinkUserName=hapi --sinkPassword=hapi
+```
+
+## Parameters
+
+This section documents the parameters used by the various pipelines. For more
+information on parameters, see
+[`FhirEtlOptions`](https://github.com/google/fhir-data-pipes/blob/master/pipelines/batch/src/main/java/org/openmrs/analytics/FhirEtlOptions.java).
+
+### Common parameters
+
+These parameters are used regardless of the type of pipeline run.
+
+*   `fhirServerUrl` - The base URL of the source fhir server instance. Required.
+    *   `fhirServerUserName` - The HTTP Basic Auth username to access the fhir
+        server APIs. Default: `admin`
+*   `fhirServerPassword` - The HTTP Basic Auth password to access the fhir
+    server APIs. Default: `Admin123`
+*   `resourceList` - A comma-separated list of [FHIR
+    resources](https://www.hl7.org/fhir/resourcelist.html) to include in the
+    pipeline. Default: `Patient,Encounter,Observation`
+
+### FHIR source parameters
+
+*   `batchSize` - The number of resources to fetch in each API call. Default:
+    `100`
+
+### JDBC source parameters
+
+*   `fhirDatabaseConfigPath` - Path to the FHIR database config for Jdbc mode.
+    Default: `../utils/hapi-postgres-config.json`
+*   `jdbcModeHapi` - If true, uses JDBC mode for a HAPI source server. Default:
+    `false`
+*   `jdbcFetchSize` - The fetch size of each JDBC database query. Default:
+    `10000`
+*   `jdbcMaxPoolSize` - 50
+*   `jdbcDriverClass` - org.postgresql.Driver
+
+### Parquet output parameters
+
+*   `outputParquetPath` - The file path to write Parquet files to, e.g.,
+    `./tmp/parquet/`. If you don't need to write to Parquet, you can leave this
+  flag empty which is the default.
+
+### FHIR sink parameters
+
+*   `fhirSinkPath` - A base URL to a target FHIR server, or the relative path of
+    a GCP FHIR store, e.g. `http://localhost:8091/fhir` for a FHIR server or
+    `projects/PROJECT/locations/LOCATION/datasets/DATASET/fhirStores/FHIR-STORE-NAME`
+    for a GCP FHIR store. If you don't need to push to a sink FHIR server, you
+    can leave this flag empty which is the default.
+*   `sinkUserName` - The HTTP Basic Auth username to access the FHIR sink. Not
+    used for GCP FHIR stores.
+*   `sinkPassword` - The HTTP Basic Auth password to access the FHIR sink. Not
+    used for GCP FHIR stores.
+
+### A note about Beam runners
+
+If the pipeline is run on a single machine (i.e., not on a distributed cluster),
+for large datasets consider using a production grade runner like Flink. This can
+be done by adding `--runner=FlinkRunner` to the above command lines (use
+`--maxParallelism` and `--parallelism` to control parallelism). For our
+particular case, this should not give a significant run time improvement but may
+avoid some of the memory issues of Direct runner.
+
+### Common questions
+
+-   **Do I need to have a local HAPI server to load to?** No, this is only
+    needed if you want to test sending data to a local HAPI FHIR server and is
+    not needed if you are only generating Parquet files.
+
+## How to query the data warehouse
+
+See [`dwh` directory](../dwh).
