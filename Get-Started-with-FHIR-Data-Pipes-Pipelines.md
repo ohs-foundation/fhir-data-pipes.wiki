@@ -45,7 +45,7 @@ same time by including the parameters for both.
 
 These examples are set up to work with [local test servers](https://github.com/google/fhir-data-pipes/wiki/Try-the-pipelines-using-local-test-servers).
 
-### FHIR Search to Parquet files
+### Example: FHIR Search to Parquet files
 
 The pipeline will use FHIR Search to fetch data as long as `jdbcModeEnabled` is
 unset or false. Parquet files are output since `outputParquetPath` is set.
@@ -60,7 +60,7 @@ java -cp ./pipelines/batch/target/batch-bundled-0.1.0-SNAPSHOT.jar \
     --resourceList=Patient,Encounter,Observation --batchSize=20
 ```
 
-### HAPI FHIR JDBC to a FHIR server
+### Example: HAPI FHIR JDBC to a FHIR server
 
 To use JDBC, create a copy of
 [hapi-postgres-config.json](https://github.com/google/fhir-data-pipes/utils/hapi-postgres-config.json)
@@ -73,6 +73,9 @@ Include the following environment variables:
 To use JDBC with a HAPI FHIR server using Postgres, also include:
 *   `jdbcModeHapi=true`
 *   `jdbcDriverClass=org.postgresql.Driver`
+
+Resources will be pushed to the FHIR server specified in `fhirSinkPath`
+since that field is present.
 
 Example run:
 
@@ -107,6 +110,10 @@ These parameters are used regardless of the type of pipeline run.
 *   `resourceList` - A comma-separated list of [FHIR
     resources](https://www.hl7.org/fhir/resourcelist.html) to include in the
     pipeline. Default: `Patient,Encounter,Observation`
+*   `runner` - [The Apache Beam
+    Runner](https://beam.apache.org/documentation/runners/capability-matrix/)
+    to use. Pipelines supports DirectRunner and FlinkRunner by default; other
+    runners can be enabled in Maven.
 
 ### FHIR source parameters
 
@@ -123,13 +130,14 @@ These parameters are used regardless of the type of pipeline run.
     `10000`
 *   `jdbcMaxPoolSize` - The maximum number of database connections. Default:
     `50`
-*   `jdbcDriverClass` - The JDBC driver to use. Default: `com.mysql.cj.jdbc.Driver`
+*   `jdbcDriverClass` - The JDBC driver to use. Should be set to
+    `org.postgresql.Driver` for HAPI FHIR Postgres access. Default:
+    `com.mysql.cj.jdbc.Driver`
 
 ### Parquet output parameters
 
 *   `outputParquetPath` - The file path to write Parquet files to, e.g.,
-    `./tmp/parquet/`. If you don't need to write to Parquet, you can leave this
-  flag empty which is the default.
+    `./tmp/parquet/`. Default: empty string, which does not output Parquet files.
 
 ### FHIR sink parameters
 
