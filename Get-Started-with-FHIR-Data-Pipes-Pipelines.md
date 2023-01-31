@@ -1,5 +1,5 @@
 The [pipelines](https://github.com/google/fhir-data-pipes/blob/master/pipelines/)
-directory contains code to transform data from a HAPI FHIR server
+directory contains code to transform data from a FHIR server
 to either [Apache Parquet files](https://parquet.apache.org) for analysis or
 another FHIR store for data integration.
 
@@ -7,17 +7,20 @@ another FHIR store for data integration.
 
 There are two options for reading the source FHIR server:
 
-*   Batch mode (FHIR): This mode uses FHIR Search APIs to select resources to
+*   Batch mode (FHIR-Search): This mode uses FHIR Search APIs to select resources to
     copy, retrieves them as FHIR resources, and transfers the data via FHIR APIs
-    or Parquet files.
+    or Parquet files. This mode is generic and should work with any FHIR server.
 *   Batch mode (JDBC): This mode uses the [Java Database Connectivity (JDBC)
     API](https://docs.oracle.com/javase/8/docs/technotes/guides/jdbc/) to read
-    FHIR resources directly from the Postgres database of a HAPI FHIR server,
-    and transfers the data.
+    FHIR resources directly from the PostgreSQL database of a HAPI FHIR server,
+    and transforms the data. JDBC support beyond HAPI (and OpenMRS) is not currently
+    planned. Our long-term approach for a generic high-throughput alternative is to use
+    the [FHIR Bulk Export API](https://build.fhir.org/ig/HL7/bulk-data/export.html).
 
-There are two options for transforming the data:
+There are two options for transforming the data to:
 
-*   Parquet: Outputs the FHIR resources as Parquet files.
+*   Parquet: Outputs the FHIR resources as Parquet files, using the
+    [SQL-on-FHIR schema](https://github.com/FHIR/sql-on-fhir/blob/master/sql-on-fhir.md).
 *   FHIR: Copies the FHIR resources to another FHIR server using FHIR APIs.
 
 ## Setup
@@ -57,7 +60,7 @@ java -cp ./pipelines/batch/target/batch-bundled-0.1.0-SNAPSHOT.jar \
     org.openmrs.analytics.FhirEtl \
     --fhirServerUrl=http://localhost:8091/fhir \
     --outputParquetPath=/tmp/TEST/ \
-    --resourceList=Patient,Encounter,Observation --batchSize=20
+    --resourceList=Patient,Encounter,Observation
 ```
 
 ### Example: HAPI FHIR JDBC to a FHIR server
@@ -66,9 +69,9 @@ To use JDBC, create a copy of
 [hapi-postgres-config.json](https://github.com/google/fhir-data-pipes/utils/hapi-postgres-config.json)
 and edit the values to match your database server.
 
-Include the following environment variables:
+Include the following parameters:
 *   `jdbcModeEnabled=true`
-*   `fhirDatabaseConfigPath`, set to to your config file
+*   `fhirDatabaseConfigPath`, set to to your DB config file
 
 To use JDBC with a HAPI FHIR server using Postgres, also include:
 *   `jdbcModeHapi=true`
@@ -102,8 +105,8 @@ information on parameters, see
 
 These parameters are used regardless of the type of pipeline run.
 
-*   `fhirServerUrl` - The base URL of the source fhir server instance. Required.
-    *   `fhirServerUserName` - The HTTP Basic Auth username to access the fhir
+*   `fhirServerUrl` - The base URL of the source FHIR server instance. Required.
+*   `fhirServerUserName` - The HTTP Basic Auth username to access the fhir
         server APIs. Default: `admin`
 *   `fhirServerPassword` - The HTTP Basic Auth password to access the fhir
     server APIs. Default: `Admin123`
@@ -113,19 +116,20 @@ These parameters are used regardless of the type of pipeline run.
 *   `runner` - [The Apache Beam
     Runner](https://beam.apache.org/documentation/runners/capability-matrix/)
     to use. Pipelines supports DirectRunner and FlinkRunner by default; other
-    runners can be enabled in Maven.
+    runners can be enabled by Maven profiles, e.g., [DataflowRunner](https://github.com/google/fhir-data-pipes/blob/6a3c99cc47bb1331e8e5a0884a9d1e3d069b950c/pipelines/batch/pom.xml#L260).
 
-### FHIR source parameters
+### FHIR-Search input parameters
 
 *   `batchSize` - The number of resources to fetch in each API call. Default:
     `100`
 
-### JDBC source parameters
+### JDBC input parameters
 
 *   `fhirDatabaseConfigPath` - Path to the FHIR database config for JDBC mode.
     Default: `../utils/hapi-postgres-config.json`
-*   `jdbcModeHapi` - If true, uses JDBC mode for a HAPI source server. Default:
-    `false`
+*   `jdbcModeEnabled` - If true, uses JDBC mode. Default: `false`
+*   `jdbcModeHapi` - If true (with `jdbcModeEnabled`), uses JDBC mode for a HAPI
+    source server. Default: `false`
 *   `jdbcFetchSize` - The fetch size of each JDBC database query. Default:
     `10000`
 *   `jdbcMaxPoolSize` - The maximum number of database connections. Default:
@@ -158,7 +162,7 @@ for large datasets consider using a production grade runner like Flink. This can
 be done by adding `--runner=FlinkRunner` to the above command lines (use
 `--maxParallelism` and `--parallelism` to control parallelism). For our
 particular case, this should not give a significant run time improvement but may
-avoid some of the memory issues of Direct runner.
+avoid some of the memory issues of `DirectRunner`.
 
 ### Common questions
 
