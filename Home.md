@@ -1,4 +1,4 @@
-_FHIR Data Pipes_ provides a series of pipelines to data from a HAPI FHIR server to either [Apache Parquet files](https://parquet.apache.org/) for analysis or another FHIR store for data integration.
+_FHIR Data Pipes_ provides a series of pipelines to transform data from a FHIR server to either [Apache Parquet files](https://parquet.apache.org/) for analysis or another FHIR store for data integration. It also provides some minimal support to integrate other tools for querying Parquet files.
 
 Good places to start are:
 
