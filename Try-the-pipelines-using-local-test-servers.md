@@ -1,4 +1,4 @@
-This guide shows how to bring up servers in Docker images to test the FHIR Data
+This guide shows how to bring up servers with Docker images to test the FHIR Data
 Pipes pipelines.
 
 **Note**: All commands are run from the root directory of the repository.
@@ -9,11 +9,10 @@ Pipes pipelines.
     docker network create cloudbuild
     ```
 
-2.  Bring up FHIR source server. This can be either a:
+2.  Bring up FHIR source server. This can be either:
 
-    *   [HAPI source server and
-        database](https://github.com/google/fhir-data-pipes/blob/master/docker/hapi-compose.yml)
-        image. Run:
+    *   [HAPI source server with
+        Postgres](https://github.com/google/fhir-data-pipes/blob/master/docker/hapi-compose.yml):
 
         ```shell
         docker-compose  -f ./docker/hapi-compose.yml up  --force-recreate -d
@@ -21,9 +20,8 @@ Pipes pipelines.
 
         The base FHIR URL for this server is `http://localhost:8081/fhir`. 
 
-    *   [OpenMRS Reference
-        Application](https://github.com/google/fhir-data-pipes/blob/master/docker/openmrs-compose.yaml)
-        image.
+    *   [OpenMRS Reference Application with
+        MySQL](https://github.com/google/fhir-data-pipes/blob/master/docker/openmrs-compose.yaml):
 
         ```shell
         docker-compose -f ./docker/openmrs-compose.yml up --force-recreate -d
