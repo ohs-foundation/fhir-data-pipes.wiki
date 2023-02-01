@@ -149,7 +149,8 @@ These parameters are used regardless of the type of pipeline run.
     a GCP FHIR store, e.g. `http://localhost:8091/fhir` for a FHIR server or
     `projects/PROJECT/locations/LOCATION/datasets/DATASET/fhirStores/FHIR-STORE-NAME`
     for a GCP FHIR store. If you don't need to push to a sink FHIR server, you
-    can leave this flag empty which is the default.
+    can leave this flag empty which is the default. If using a GCP FHIR store,
+    [see here for setup information](https://github.com/google/fhir-data-pipes/wiki/Create-a-Google-Cloud-FHIR-Store-and-BigQuery-Dataset).
 *   `sinkUserName` - The HTTP Basic Auth username to access the FHIR sink. Not
     used for GCP FHIR stores.
 *   `sinkPassword` - The HTTP Basic Auth password to access the FHIR sink. Not
