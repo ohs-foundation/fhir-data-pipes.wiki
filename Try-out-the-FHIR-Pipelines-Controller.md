@@ -25,11 +25,11 @@ Next, we will populate the server with test data included in the repo. This uses
 FHIR_ENDPOINT=http://localhost:8091/fhir
 
 python3 ./synthea-hiv/uploader/main.py HAPI $FHIR_ENDPOINT \
-  --input_dir ./synthea-hiv/sample_data --cores 32
+  --input_dir ./synthea-hiv/sample_data
 ```
 
 
-Depending on your machine, using too many cores may slow down your machine or cause JDBC connection pool errors with the HAPI FHIR server. Reducing the number of cores should help at the cost of increasing the time to upload the data.
+Depending on your machine, using too many cores may slow down your machine or cause JDBC connection pool errors with the HAPI FHIR server. Reducing the number of cores using e.g. `--cores 8` should help at the cost of increasing the time to upload the data.
 
 The uploader requires the google-auth Python library, which you can install using
 
