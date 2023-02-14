@@ -30,16 +30,27 @@ Pipes pipelines.
         The base FHIR URL for this server is
         `http://localhost:8099/openmrs/ws/fhir2/R4`
 
-3.  Upload the Synthetic data stored in
+3.  Upload the synthetic data stored in
     [sample_data](https://github.com/google/fhir-data-pipes/blob/master/synthea-hiv/sample_data)
-    to the FHIR server that you brought up using the [Synthea
-    Uploader](https://github.com/google/fhir-data-pipes/blob/master/synthea-hiv/README.md#Uploader).
-    For example, to upload to the HAPI FHIR server brought up in the previous
-    step, run:
+    to the FHIR server that you brought up using the [Synthea data
+    uploader](https://github.com/google/fhir-data-pipes/blob/master/synthea-hiv/README.md#Uploader).
+    To upload to the HAPI FHIR server brought up in the previous step, run:
 
     ```shell
     python3 ./synthea-hiv/uploader/main.py HAPI http://localhost:8091/fhir \
     --input_dir ./synthea-hiv/sample_data
+    ```
+
+    Depending on your machine, using too many cores may slow down your machine
+    or cause JDBC connection pool errors with the HAPI FHIR server. Reducing the
+    number of cores using e.g. `--cores 8` should help at the cost of increasing
+    the time to upload the data.
+
+    The uploader requires the `google-auth` Python library, which you can install using
+
+
+    ```shell
+    pip install --upgrade google-auth
     ```
 
 4.  Set up the target output. There's no additional setup to output Apache
