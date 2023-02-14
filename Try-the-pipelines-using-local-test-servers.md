@@ -18,7 +18,7 @@ Pipes pipelines.
         docker-compose  -f ./docker/hapi-compose.yml up  --force-recreate -d
         ```
 
-        The base FHIR URL for this server is `http://localhost:8081/fhir`. 
+        The base FHIR URL for this server is `http://localhost:8091/fhir`. 
 
     *   [OpenMRS Reference Application with
         MySQL](https://github.com/google/fhir-data-pipes/blob/master/docker/openmrs-compose.yaml):
