@@ -1,4 +1,6 @@
- The FHIR Pipelines Controller makes it easy to schedule and manage the transformation of data from a FHIR server to a collection of Apache Parquet files. It uses FHIR Data Pipes JDBC pipeline to run either full or incremental transformations to a Parquet data warehouse.
+The FHIR Pipelines Controller makes it easy to schedule and manage the transformation of data from a [HAPI FHIR](https://hapifhir.io/) server to a collection of Apache Parquet files. It uses FHIR Data Pipes JDBC pipeline to run either full or incremental transformations to a Parquet data warehouse. 
+
+The FHIR Pipelines Controller only works with HAPI FHIR servers using Postgres. You can see [an example of configuring a HAPI FHIR server to use Postgres here](https://github.com/hapifhir/hapi-fhir-jpaserver-starter#postgresql-configuration). 
 
 This guide will show you how to set up the FHIR Pipelines Controller with a test HAPI FHIR server. It assumes you are using Linux, but should work with other environments with minor adjustments.
 
@@ -10,34 +12,10 @@ Clone the [fhir-data-pipes GitHub repository](https://github.com/google/fhir-dat
 
 ## Set up the test server
 
-The repository includes a [Docker Compose](https://docs.docker.com/compose/) configuration to bring up a HAPI FHIR server configured to use Postgres. You can see [an example of configuring a HAPI FHIR server to use Postgres here](https://github.com/hapifhir/hapi-fhir-jpaserver-starter#postgresql-configuration). 
+The repository includes a [Docker Compose](https://docs.docker.com/compose/) configuration to bring up a HAPI FHIR server configured to use Postgres.
 
 
-```shell
-docker-compose -f docker/hapi-compose.yml up
-```
-
-
-Next, we will populate the server with test data included in the repo. This uses the FHIR Data Pipes [Synthea data uploader](https://github.com/google/fhir-data-pipes/blob/master/synthea-hiv/uploader/main.py).
-
-
-```
-FHIR_ENDPOINT=http://localhost:8091/fhir
-
-python3 ./synthea-hiv/uploader/main.py HAPI $FHIR_ENDPOINT \
-  --input_dir ./synthea-hiv/sample_data
-```
-
-
-Depending on your machine, using too many cores may slow down your machine or cause JDBC connection pool errors with the HAPI FHIR server. Reducing the number of cores using e.g. `--cores 8` should help at the cost of increasing the time to upload the data.
-
-The uploader requires the google-auth Python library, which you can install using
-
-
-```shell
-pip install --upgrade google-auth
-```
-
+To set up the test server, [follow these instructions](https://github.com/google/fhir-data-pipes/wiki/Try-the-pipelines-using-local-test-servers). At step two, follow the instructions for "HAPI source server with Postgres".
 
 
 ## Configure the FHIR Pipelines Controller
