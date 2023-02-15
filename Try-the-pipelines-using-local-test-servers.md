@@ -64,19 +64,6 @@ Pipes pipelines.
 
     The base URL for this server is `http://localhost:8098/fhir`.
 
-5.  Build the pipelines:
-
-    ```shell
-    mvn clean package
-    ```
-
-6.  Run the pipelines.
-
-To start Batch Mode using JDBC, extracting from a HAPI FHIR server and loading
-to a different FHIR server and to Parquet files, first update the value of the
-`databaseHostName` to `"localhost"` in
-[hapi-postgres-config.json](https://github.com/google/fhir-data-pipes/blob/master/utils/hapi-postgres-config.json)
-
 ## Additional notes for OpenMRS
 
 Once running you can access OpenMRS at <http://localhost:8099/openmrs/> using
