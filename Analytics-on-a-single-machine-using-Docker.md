@@ -31,3 +31,170 @@ The first time you run the Pipelines Controller, you must manually start a Full 
 ## View and analyze the data using Spark Thrift server
 
 Connect to the Spark Thrift server using a client that supports Apache Hive. For example, if using the JDBC driver, the URL should be `jdbc:hive2://localhost:10001`.
+
+## Best practices for querying exported Parquet files
+
+
+### Handle nested fields
+
+One major challenge when querying exported data is that FHIR resources have many nested fields. One approach is to use `LATERAL VIEW` with `EXPLODE` to flatten repeated fields and then filter for specific values of interest.
+
+
+#### Example queries
+
+The following queries explore the [sample data](https://github.com/google/fhir-data-pipes/tree/master/synthea-hiv/sample_data) loaded when using a [local test server](https://github.com/google/fhir-data-pipes/wiki/Try-the-pipelines-using-local-test-servers). They leverage `LATERAL VIEW` with `EXPLODE` to flatten the Observation.code.coding repeated field and filter for specific observation codes.
+
+Note that the synthetic sample data simulates HIV patients. Observations for HIV viral load use the following code, which is not the actual LOINC code:
+
+
+```json
+[
+   {
+      "id":null,
+      "coding":[
+         {
+            "id":null,
+            "system":"http://loinc.org",
+            "version":null,
+            "code":"856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "display":"HIV viral load",
+            "userSelected":null
+         }
+      ],
+      "text":"HIV viral load"
+   }
+]
+```
+
+##### Find patients with an observed viral load higher than a threshold
+
+```hiveql
+SELECT P.id AS pid, P.name.family AS family, P.gender AS gender, O.id AS obs_id, OCC.`system`,
+  OCC.code, O.status AS status, O.value.quantity.value AS value
+FROM Patient AS P, Observation AS O LATERAL VIEW explode(code.coding) AS OCC 
+WHERE P.id = O.subject.PatientId
+  AND OCC.`system` = 'http://loinc.org'
+  AND OCC.code LIKE '856A%'
+  AND O.value.quantity.value > 10000
+LIMIT 4;
+```
+
+Sample output:
+
+```
+pid  |family      |gender|obs_id|system          |code                                |status|value   |
+-----+------------+------+------+----------------+------------------------------------+------+--------+
+4765 |["Marks830"]|male  |6488  |http://loinc.org|856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA|final |860500.0|
+32085|["Ceja441"] |male  |33164 |http://loinc.org|856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA|final |404230.0|
+9357 |["Sauer652"]|male  |12338 |http://loinc.org|856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA|final |749860.0|
+8619 |["Rogahn59"]|male  |9638  |http://loinc.org|856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA|final |390490.0|
+```
+
+##### Count all viral-load observations
+
+```hiveql
+SELECT COUNT(0)
+FROM (
+  SELECT P.id AS pid, P.name.family AS family, P.gender AS gender, O.id AS obs_id, OCC.`system`,
+    OCC.code, O.status AS status, O.value.quantity.value
+  FROM Patient AS P, Observation AS O LATERAL VIEW explode(code.coding) AS OCC 
+  WHERE P.id = O.subject.PatientId
+    AND OCC.`system` = 'http://loinc.org'
+    AND OCC.code LIKE '856A%'
+);
+```
+
+Sample output:
+
+```
+count(0)|
+--------+
+     265|
+```
+
+### Use Views to reduce complexity
+
+Once you have a query that filters to the data you're interested in, create a view with a simpler schema to work with in the future. This is a good way to create building blocks to combine with other data and create more complex queries.
+
+
+##### Observations of patients starting an Anti-retroviral plan in 2010
+
+```hiveql
+SELECT
+  O.id AS obs_id, OCC.`system`, OCC.code, O.status AS status,
+  OVCC.code AS value_code, O.subject.PatientId AS patient_id
+FROM Observation AS O LATERAL VIEW explode(code.coding) AS OCC
+  LATERAL VIEW explode(O.value.codeableConcept.coding) AS OVCC
+WHERE OCC.code LIKE '1255%'
+  AND OVCC.code LIKE "1256%"
+  AND YEAR(O.effective.dateTime) = 2010
+LIMIT 1;
+```
+
+
+Sample output:
+
+```
+obs_id|system          |code                                |status|value_code                          |patient_id|
+------+----------------+------------------------------------+------+------------------------------------+----------+
+86837 |http://loinc.org|1255AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA|final |1256AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA|83691     |
+```
+
+
+
+##### Create a corresponding view
+
+```hiveql
+CREATE VIEW obs_arv_plan AS
+SELECT
+  O.id AS obs_id, OCC.`system`, OCC.code, O.status AS status,
+  OVCC.code AS value_code, O.subject.PatientId AS patient_id
+FROM Observation AS O LATERAL VIEW explode(code.coding) AS OCC
+  LATERAL VIEW explode(O.value.codeableConcept.coding) AS OVCC
+WHERE OCC.code LIKE '1255%'
+  AND OVCC.code LIKE "1256%"
+  AND YEAR(O.effective.dateTime) = 2010;
+```
+
+
+
+##### Count cases of Anti-retroviral plans started in 2010
+
+```hiveql
+SELECT COUNT(0) FROM obs_arv_plan ;
+```
+
+
+Sample output:
+
+```
+count(0)|
+--------+
+       4|
+```
+
+
+
+##### Compare Patient data with view based on observations
+
+```hiveql
+SELECT P.id AS pid, P.name.family AS family, P.gender AS gender, COUNT(0) AS num_start
+FROM Patient P, obs_arv_plan
+WHERE P.id = obs_arv_plan.patient_id
+GROUP BY P.id, P.name.family, P.gender
+ORDER BY num_start DESC
+LIMIT 10;
+```
+
+
+Sample output:
+
+```
+pid  |family          |gender|num_start|
+-----+----------------+------+---------+
+83691|["Terry864"]    |male  |        1|
+39417|["VonRueden376"]|male  |        1|
+21485|["Terry864"]    |male  |        1|
+47696|["VonRueden376"]|male  |        1|
+
+```
