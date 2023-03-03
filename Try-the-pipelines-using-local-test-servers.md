@@ -53,7 +53,7 @@ Pipes pipelines.
     pip install --upgrade google-auth
     ```
 
-4.  Set up the target output. There's no additional setup to output Apache
+4.  (optional) Set up the target output. There's no additional setup to output Apache
     Parquet files. To set up a target [HAPI FHIR
     server](https://github.com/google/fhir-data-pipes/blob/master/docker/sink-compose.yml),
     run:
