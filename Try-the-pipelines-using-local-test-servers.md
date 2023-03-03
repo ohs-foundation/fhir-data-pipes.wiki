@@ -38,12 +38,12 @@ Pipes pipelines.
 
     ```shell
     python3 ./synthea-hiv/uploader/main.py HAPI http://localhost:8091/fhir \
-    --input_dir ./synthea-hiv/sample_data
+    --input_dir ./synthea-hiv/sample_data --cores 8
     ```
 
     Depending on your machine, using too many cores may slow down your machine
     or cause JDBC connection pool errors with the HAPI FHIR server. Reducing the
-    number of cores using e.g. `--cores 8` should help at the cost of increasing
+    number of cores using the `--cores` flag should help at the cost of increasing
     the time to upload the data.
 
     The uploader requires the `google-auth` Python library, which you can install using
