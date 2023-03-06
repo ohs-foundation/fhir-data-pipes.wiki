@@ -27,8 +27,6 @@ To bring up the configuration, run:
 docker-compose -f docker/compose-controller-spark-sql.yaml up --force-recreate
 ```
 
-This 
-
 If you have run this container in the past and want to include new changes pulled into the repo, add the `--build` flag to rebuild the binaries.
 
 Once fully up, the Pipelines Controller is available at `http://localhost:8090` and the Spark Thrift  server is at `http://localhost:10001`.
