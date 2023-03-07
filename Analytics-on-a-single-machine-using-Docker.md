@@ -36,7 +36,7 @@ The first time you run the Pipelines Controller, you must manually start a Full 
 
 ## View and analyze the data using Spark Thrift server
 
-Connect to the Spark Thrift server using a client that supports Apache Hive. For example, if using the JDBC driver, the URL should be `jdbc:hive2://localhost:10001`.
+Connect to the Spark Thrift server using a client that supports Apache Hive. For example, if using the JDBC driver, the URL should be `jdbc:hive2://localhost:10001`. The pipeline will automatically create `Patient`, `Encounter`, and `Observation` tables when run.
 
 ## Best practices for querying exported Parquet files
 
