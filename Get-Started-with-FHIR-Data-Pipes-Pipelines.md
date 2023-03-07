@@ -38,12 +38,13 @@ One way to run a pipeline directly is with the `java` command:
 
 ```
 java -cp ./pipelines/batch/target/batch-bundled-0.1.0-SNAPSHOT.jar \
-    org.openmrs.analytics.FhirEtl
+    org.openmrs.analytics.FhirEtl \
+    --[see extra flags see below]
 ```
 
 Add the necessary parameters depending on your use case, as seen below. The
 options used for reading the source FHIR server and transforming the data depend
-on the parameters used. You can output to Parquet files and a FHIR server at the
+on the parameters used.  You can output to Parquet files and a FHIR server at the
 same time by including the parameters for both.
 
 These examples are set up to work with [local test servers](https://github.com/google/fhir-data-pipes/wiki/Try-the-pipelines-using-local-test-servers).
