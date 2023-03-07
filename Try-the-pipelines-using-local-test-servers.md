@@ -50,7 +50,7 @@ Pipes pipelines.
 
 
     ```shell
-    pip install --upgrade google-auth
+    pip3 install --upgrade google-auth
     ```
 
 4.  (optional) Set up the target output. There's no additional setup to output Apache
