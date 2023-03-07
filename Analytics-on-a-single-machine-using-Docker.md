@@ -33,6 +33,16 @@ Once fully up, the Pipelines Controller is available at `http://localhost:8090` 
 
 The first time you run the Pipelines Controller, you must manually start a Full Pipeline run. In a browser go to `http://localhost:8090` and click the **Run Full** button. 
 
+After running the Full Pipeline, you can run the Incremental Pipeline to update the Parquet files and tables. By default it is scheduled to run every hour, or you can manually trigger it.
+
+If the Incremental Pipeline does not work, or you see errors like:
+
+```
+ERROR o.openmrs.analytics.PipelineManager o.openmrs.analytics.PipelineManager$PipelineThread.run:343 - exception while running pipeline: 
+pipeline-controller    | java.sql.SQLException: org.apache.hive.service.cli.HiveSQLException: Error running query: org.apache.spark.sql.AnalysisException: Unable to infer schema for Parquet. It must be specified manually.
+```
+
+try running `sudo chmod -R 755` on the Parquet file directory, default located at fhir-data-pipes/tree/master/docker/dwh.
 
 ## View and analyze the data using Spark Thrift server
 
