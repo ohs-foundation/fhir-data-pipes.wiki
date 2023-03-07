@@ -9,7 +9,7 @@ Pipes pipelines.
     docker network create cloudbuild
     ```
 
-2.  Bring up FHIR source server. This can be either:
+2.  Bring up FHIR source server that the pipeline can read from. This can be either:
 
     *   [HAPI source server with
         Postgres](https://github.com/google/fhir-data-pipes/blob/master/docker/hapi-compose.yml):
@@ -53,8 +53,8 @@ Pipes pipelines.
     pip3 install --upgrade google-auth
     ```
 
-4.  (optional) Set up the target output. There's no additional setup to output Apache
-    Parquet files. To set up a target [HAPI FHIR
+4.  (optional) Set up the target / sink FHIR server can write into. There's no
+    additional setup to output Apache Parquet files. To set up a target [HAPI FHIR
     server](https://github.com/google/fhir-data-pipes/blob/master/docker/sink-compose.yml),
     run:
 
@@ -62,7 +62,9 @@ Pipes pipelines.
     docker-compose  -f ./docker/sink-compose.yml up  --force-recreate -d
     ```
 
-    The base URL for this server is `http://localhost:8098/fhir`.
+5.  Check the FHIR server(s) to see if the resources correctly loaded.  The base URL
+    for this server is `http://localhost:8098/fhir`.  If you get CORS error, try
+    manually refreshing (e.g. ctrl-shift-r).
 
 ## Additional notes for OpenMRS
 
