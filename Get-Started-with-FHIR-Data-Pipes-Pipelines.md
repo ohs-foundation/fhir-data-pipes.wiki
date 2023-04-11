@@ -58,7 +58,7 @@ information on parameters, see
 
 These parameters are used regardless of other pipeline options.
 
-*   `fhirServerUrl` - The base URL of the source FHIR server. Required.
+*   <code id="fhirServerUrl">fhirServerUrl</code> - The base URL of the source FHIR server. Required.
 *   `fhirServerUserName` - The HTTP Basic Auth username to access the FHIR
         server APIs. Default: `admin`
 *   `fhirServerPassword` - The HTTP Basic Auth password to access the FHIR
@@ -69,7 +69,7 @@ These parameters are used regardless of other pipeline options.
 *   `runner` - [The Apache Beam
     Runner](https://beam.apache.org/documentation/runners/capability-matrix/)
     to use. Pipelines supports DirectRunner and FlinkRunner by default; other
-    runners can be enabled by Maven profiles, e.g., [DataflowRunner](https://github.com/google/fhir-data-pipes/blob/16fcc255cef4d2708b9941a854e6c638b2533d45/pipelines/batch/pom.xml#L257). Default: DirectRunner
+    runners can be enabled by Maven profiles, e.g., [DataflowRunner](https://github.com/google/fhir-data-pipes/blob/16fcc255cef4d2708b9941a854e6c638b2533d45/pipelines/batch/pom.xml#L257). Default: `DirectRunner`
 
 ### FHIR-Search input parameters
 
