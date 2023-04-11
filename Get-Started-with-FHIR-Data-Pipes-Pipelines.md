@@ -58,7 +58,7 @@ information on parameters, see
 
 These parameters are used regardless of other pipeline options.
 
-*   <code id="fhirServerUrl">fhirServerUrl</code> - The base URL of the source FHIR server. Required.
+*   `fhirServerUrl` - The base URL of the source FHIR server. Required.
 *   `fhirServerUserName` - The HTTP Basic Auth username to access the FHIR
         server APIs. Default: `admin`
 *   `fhirServerPassword` - The HTTP Basic Auth password to access the FHIR
