@@ -12,8 +12,9 @@ There are two options for reading the source FHIR server (input):
     or Parquet files. This mode should work with any FHIR server.
 *   _JDBC_: This mode uses the [Java Database Connectivity (JDBC)
     API](https://docs.oracle.com/javase/8/docs/technotes/guides/jdbc/) to read
-    FHIR resources directly from the PostgreSQL database of a HAPI FHIR server,
-    and transforms the data. JDBC support beyond HAPI (and OpenMRS) is not currently
+    FHIR resources directly from a [HAPI FHIR server using a PostgreSQL
+    database](https://github.com/hapifhir/hapi-fhir-jpaserver-starter#postgresql-configuration).
+    JDBC support beyond HAPI (and OpenMRS) is not currently
     planned. Our long-term approach for a generic high-throughput alternative is to use
     the [FHIR Bulk Export API](https://build.fhir.org/ig/HL7/bulk-data/export.html).
 
