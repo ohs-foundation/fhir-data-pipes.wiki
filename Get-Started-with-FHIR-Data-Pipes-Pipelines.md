@@ -12,9 +12,10 @@ There are two options for reading the source FHIR server (input):
     or Parquet files. This mode should work with any FHIR server.
 *   _JDBC_: This mode uses the [Java Database Connectivity (JDBC)
     API](https://docs.oracle.com/javase/8/docs/technotes/guides/jdbc/) to read
-    FHIR resources directly from a [HAPI FHIR server configured to use a PostgreSQL
-    database](https://github.com/hapifhir/hapi-fhir-jpaserver-starter#postgresql-configuration).
-    JDBC support beyond HAPI (and OpenMRS) is not currently
+    FHIR resources directly from the database of a [HAPI FHIR server configured to use a PostgreSQL
+    database](https://github.com/hapifhir/hapi-fhir-jpaserver-starter#postgresql-configuration)
+    or an [OpenMRS](https://openmrs.org/) instance using MySQL.
+    Note: JDBC support beyond HAPI FHIR and OpenMRS is not currently
     planned. Our long-term approach for a generic high-throughput alternative is to use
     the [FHIR Bulk Export API](https://build.fhir.org/ig/HL7/bulk-data/export.html).
 
@@ -84,7 +85,7 @@ unset or false.
 
 JDBC mode is used if `jdbcModeEnabled=true`.
 
-To use JDBC mode with a HAPI FHIR server, first create a copy of
+To use JDBC mode, first create a copy of
 [hapi-postgres-config.json](https://github.com/google/fhir-data-pipes/blob/master/utils/hapi-postgres-config.json)
 and edit the values to match your database server.
 
@@ -92,6 +93,9 @@ Next, include the following parameters:
 
 *   `jdbcModeEnabled=true`
 *   `fhirDatabaseConfigPath=./path/to/config.json`
+
+If you are using a HAPI FHIR server, also include:
+
 *   `jdbcModeHapi=true`
 *   `jdbcDriverClass=org.postgresql.Driver`
 
