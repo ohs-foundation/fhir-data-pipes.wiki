@@ -85,7 +85,7 @@ unset or false.
 JDBC mode is used if `jdbcModeEnabled=true`.
 
 To use JDBC mode with a HAPI FHIR server, first create a copy of
-[hapi-postgres-config.json](https://github.com/google/fhir-data-pipes/utils/hapi-postgres-config.json)
+[hapi-postgres-config.json](https://github.com/google/fhir-data-pipes/blob/master/utils/hapi-postgres-config.json)
 and edit the values to match your database server.
 
 Next, include the following parameters:
