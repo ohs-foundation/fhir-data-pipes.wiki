@@ -120,6 +120,13 @@ Parquet files are output when `outputParquetPath` is set.
 
 *   `outputParquetPath` - The file path to write Parquet files to, e.g.,
     `./tmp/parquet/`. Default: empty string, which does not output Parquet files.
+*   `secondsToFlushParquetFiles` - The number of seconds to wait before flushing
+    all Parquet writers with non-empty content to files. Use `0` to disable.
+    Default: `3600`.
+*   `rowGroupSizeForParquetFiles` - The approximate size in bytes of the
+    row-groups in Parquet files. When this size is reached, the content is
+    flushed to disk. This is not used if there are less than 100 records. Use
+    `0` to use the default Parquet row-group size. Default: `0`.
 
 ### FHIR output parameters
 
