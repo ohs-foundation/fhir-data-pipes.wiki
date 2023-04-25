@@ -20,7 +20,7 @@ To set up the test server, [follow these instructions](https://github.com/google
 
 ## Configure the FHIR Pipelines Controller
 
-First, open `pipelines/controller/config/application.yml` in a text editor.
+First, open [`pipelines/controller/config/application.yml`](https://github.com/google/fhir-data-pipes/blob/master/pipelines/controller/config/application.yaml) in a text editor.
 
 Change fhirServerUrl to be:
 
@@ -32,7 +32,7 @@ fhirServerUrl: "http://localhost:8091/fhir"
 
 Read through the rest of the file to see other settings. The other lines may remain the same. Note the value of `dwhRootPrefix`, as it will be where the Parquet files are written. You can also adjust this value if desired. Save and close the file.
 
-Next, open `pipelines/controller/config/hapi-postgres-config.json` in a text editor.
+Next, open [`pipelines/controller/config/hapi-postgres-config.json`](https://github.com/google/fhir-data-pipes/blob/master/pipelines/controller/config/hapi-postgres-config.json) in a text editor.
 
 Change `databaseHostName` to be:
 
