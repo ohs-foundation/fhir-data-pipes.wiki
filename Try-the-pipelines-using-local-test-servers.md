@@ -35,6 +35,13 @@ Pipes pipelines.
     [sample_data](https://github.com/google/fhir-data-pipes/blob/master/synthea-hiv/sample_data)
     to the FHIR server that you brought up using the [Synthea data
     uploader](https://github.com/google/fhir-data-pipes/blob/master/synthea-hiv/README.md#Uploader).
+
+    The uploader requires the `google-auth` Python library, which you can install using:
+
+    ```shell
+    pip3 install --upgrade google-auth
+    ```
+
     To upload to the HAPI FHIR server brought up in the previous step, run:
 
     ```shell
@@ -46,13 +53,6 @@ Pipes pipelines.
     or cause JDBC connection pool errors with the HAPI FHIR server. Reducing the
     number of cores using the `--cores` flag should help at the cost of increasing
     the time to upload the data.
-
-    The uploader requires the `google-auth` Python library, which you can install using
-
-
-    ```shell
-    pip3 install --upgrade google-auth
-    ```
 
 4.  (optional) Set up the target / sink FHIR server can write into. There's no
     additional setup to output Apache Parquet files. To set up a target [HAPI FHIR
