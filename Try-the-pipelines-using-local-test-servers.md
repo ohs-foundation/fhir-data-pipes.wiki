@@ -1,6 +1,14 @@
 This guide shows how to bring up servers with Docker images to test the FHIR Data
 Pipes pipelines.
 
+There are 3 Docker server configurations you can use for testing:
+
+*   HAPI FHIR server with Postgres (source)
+*   OpenMRS Reference Application with MySQL (source)
+*   HAPI FHIR server (destination)
+
+## Instructions
+
 **Note**: All commands are run from the root directory of the repository.
 
 1.  Create an external Docker network named `cloudbuild`:
@@ -9,7 +17,7 @@ Pipes pipelines.
     docker network create cloudbuild
     ```
 
-2.  Bring up FHIR source server that the pipeline can read from. This can be either:
+2.  Bring up a FHIR source server for the pipeline. This can be either:
 
     *   [HAPI source server with
         Postgres](https://github.com/google/fhir-data-pipes/blob/master/docker/hapi-compose.yml):
@@ -42,7 +50,7 @@ Pipes pipelines.
     pip3 install --upgrade google-auth
     ```
 
-    To upload to the HAPI FHIR server brought up in the previous step, run:
+    For example, to upload to the HAPI FHIR server brought up in the previous step, run:
 
     ```shell
     python3 ./synthea-hiv/uploader/main.py HAPI http://localhost:8091/fhir \
@@ -54,10 +62,10 @@ Pipes pipelines.
     number of cores using the `--cores` flag should help at the cost of increasing
     the time to upload the data.
 
-4.  (optional) Set up the target / sink FHIR server can write into. There's no
-    additional setup to output Apache Parquet files. To set up a target [HAPI FHIR
-    server](https://github.com/google/fhir-data-pipes/blob/master/docker/sink-compose.yml),
-    run:
+4.  (optional) If you only want to output Apache Parquet files, there is no additional
+    setup. If you want to test outputting to another FHIR server, then bring up a
+    destination [HAPI FHIR
+    server](https://github.com/google/fhir-data-pipes/blob/master/docker/sink-compose.yml):
 
     ```shell
     docker-compose  -f ./docker/sink-compose.yml up  --force-recreate -d
