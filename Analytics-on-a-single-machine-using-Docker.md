@@ -1,13 +1,23 @@
 The repository includes a "Single Machine" [Docker Compose](https://github.com/google/fhir-data-pipes/blob/master/docker/compose-controller-spark-sql.yaml) configuration which brings up the FHIR Pipelines Controller plus a Spark Thrift server on a single machine so you can more easily run Spark SQL queries on the Parquet files output by the Pipelines Controller. Before using this single machine configuration, see [Try out the FHIR Pipelines Controller](https://github.com/google/fhir-data-pipes/wiki/Try-out-the-FHIR-Pipelines-Controller) to learn how the Pipelines Controller works on its own.
 
-This guide assumes you already have a [HAPI FHIR server](https://hapifhir.io/) configured to [use Postgres as its database](https://github.com/hapifhir/hapi-fhir-jpaserver-starter#postgresql-configuration). Alternatively, you can try it out with a [local test server](https://github.com/google/fhir-data-pipes/wiki/Try-the-pipelines-using-local-test-servers) following the instructions for a HAPI source server with Postgres. You also need [Docker Compose](https://docs.docker.com/compose/) installed on the host machine, and for Docker to be in [sudoless mode](https://docs.docker.com/engine/install/linux-postinstall/) if you're using a Linux machine. All file paths are relative to the root of the FHIR Data Pipes repository cloned on the host machine.
+
+## Requirements
+
+*   A source [HAPI FHIR server](https://hapifhir.io/) configured to [use Postgres as its database](https://github.com/hapifhir/hapi-fhir-jpaserver-starter#postgresql-configuration)
+    *   If you don't have a server, use a [local test server](https://github.com/google/fhir-data-pipes/wiki/Try-the-pipelines-using-local-test-servers) by following the instructions to bring up a source HAPI FHIR server with Postgres
+*   [Docker](https://www.docker.com/)
+    *   If you are using Linux, Docker must be in [sudoless mode](https://docs.docker.com/engine/install/linux-postinstall/)
+*   [Docker Compose](https://docs.docker.com/compose/)
+*   The FHIR Data Pipes repository, cloned onto the host machine
 
 ## Configure the FHIR Pipelines Controller
 
-1. Open `docker/config/application.yaml` and edit the value of `fhirServerUrl` to match the FHIR server you are connecting to.
-2. Open `docker/config/hapi-postgres-config_local.json` and edit the values to match the FHIR server you are connecting to.
+Note: All file paths are relative to the root of the FHIR Data Pipes repository.
 
-If you are trying the Single Machine configuration using the provided [local test servers](https://github.com/google/fhir-data-pipes/wiki/Try-the-pipelines-using-local-test-servers), things should work with the default values. Alternatively, use the ip address of the Docker default bridge network. To find it, run the following command and use the "Gateway" value:
+1. Open [`docker/config/application.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/application.yaml) and edit the value of `fhirServerUrl` to match the FHIR server you are connecting to.
+2. Open [`docker/config/hapi-postgres-config_local.json`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/hapi-postgres-config_local.json) and edit the values to match the FHIR server you are connecting to.
+
+If you are using the [local test servers](https://github.com/google/fhir-data-pipes/wiki/Try-the-pipelines-using-local-test-servers), things should work with the default values. If not, use the IP address of the Docker default bridge network. To find it, run the following command and use the "Gateway" value:
 
 ```
 docker network inspect bridge --format='{{json .IPAM.Config}}'
@@ -42,7 +52,7 @@ ERROR o.openmrs.analytics.PipelineManager o.openmrs.analytics.PipelineManager$Pi
 pipeline-controller    | java.sql.SQLException: org.apache.hive.service.cli.HiveSQLException: Error running query: org.apache.spark.sql.AnalysisException: Unable to infer schema for Parquet. It must be specified manually.
 ```
 
-try running `sudo chmod -R 755` on the Parquet file directory, default located at fhir-data-pipes/tree/master/docker/dwh.
+try running `sudo chmod -R 755` on the Parquet file directory, by default located at `docker/dwh`.
 
 ## View and analyze the data using Spark Thrift server
 
