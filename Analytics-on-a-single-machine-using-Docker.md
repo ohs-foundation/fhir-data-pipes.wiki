@@ -1,5 +1,6 @@
-The repository includes a "Single Machine" [Docker Compose](https://github.com/google/fhir-data-pipes/blob/master/docker/compose-controller-spark-sql.yaml) configuration which brings up the FHIR Pipelines Controller plus a Spark Thrift server on a single machine so you can more easily run Spark SQL queries on the Parquet files output by the Pipelines Controller. Before using this single machine configuration, see [Try out the FHIR Pipelines Controller](https://github.com/google/fhir-data-pipes/wiki/Try-out-the-FHIR-Pipelines-Controller) to learn how the Pipelines Controller works on its own.
+The repository includes a "Single Machine" [Docker Compose](https://github.com/google/fhir-data-pipes/blob/master/docker/compose-controller-spark-sql.yaml) configuration which brings up the FHIR Pipelines Controller plus a Spark Thrift server, letting you more easily run Spark SQL queries on the Parquet files output by the Pipelines Controller.
 
+To learn how the Pipelines Controller works on its own, [Try out the FHIR Pipelines Controller](https://github.com/google/fhir-data-pipes/wiki/Try-out-the-FHIR-Pipelines-Controller).
 
 ## Requirements
 
@@ -39,11 +40,11 @@ docker-compose -f docker/compose-controller-spark-sql.yaml up --force-recreate
 
 If you have run this container in the past and want to include new changes pulled into the repo, add the `--build` flag to rebuild the binaries.
 
-Once fully up, the Pipelines Controller is available at `http://localhost:8090` and the Spark Thrift  server is at `http://localhost:10001`.
+Once started, the Pipelines Controller is available at `http://localhost:8090` and the Spark Thrift server is at `http://localhost:10001`.
 
 The first time you run the Pipelines Controller, you must manually start a Full Pipeline run. In a browser go to `http://localhost:8090` and click the **Run Full** button. 
 
-After running the Full Pipeline, you can run the Incremental Pipeline to update the Parquet files and tables. By default it is scheduled to run every hour, or you can manually trigger it.
+After running the Full Pipeline, use the Incremental Pipeline to update the Parquet files and tables. By default it is scheduled to run every hour, or you can manually trigger it.
 
 If the Incremental Pipeline does not work, or you see errors like:
 
@@ -59,7 +60,6 @@ try running `sudo chmod -R 755` on the Parquet file directory, by default locate
 Connect to the Spark Thrift server using a client that supports Apache Hive. For example, if using the JDBC driver, the URL should be `jdbc:hive2://localhost:10001`. The pipeline will automatically create `Patient`, `Encounter`, and `Observation` tables when run.
 
 ## Best practices for querying exported Parquet files
-
 
 ### Handle nested fields
 
