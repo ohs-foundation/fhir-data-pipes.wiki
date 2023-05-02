@@ -19,7 +19,7 @@ There are 3 Docker server configurations you can use for testing:
 
 2.  Bring up a FHIR source server for the pipeline. This can be either:
 
-    *   [HAPI source server with
+    *   [HAPI FHIR server with
         Postgres](https://github.com/google/fhir-data-pipes/blob/master/docker/hapi-compose.yml):
 
         ```shell
