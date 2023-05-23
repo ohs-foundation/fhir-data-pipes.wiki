@@ -35,12 +35,12 @@ DWH_ROOT="$(pwd)/my-amazing-data" docker-compose -f docker/compose-controller-sp
 To bring up the configuration, run:
 
 ```
-docker-compose -f docker/compose-controller-spark-sql-single.yaml up --force-recreate
+docker-compose -f docker/compose-controller-spark-sql.yaml up --force-recreate
 ```
 
 If you have run this container in the past and want to include new changes pulled into the repo, add the `--build` flag to rebuild the binaries.
 
-Alternatively, the configuration [`docker/compose-controller-spark-sql.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/compose-controller-spark-sql.yaml) shows a simplified example on how to integrate the Parquet output of Pipelines in a Spark cluster environment.
+[`docker/compose-controller-spark-sql.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/compose-controller-spark-sql.yaml) also serves as a very simple example on how to integrate the Parquet output of Pipelines in a Spark cluster environment. Alternatively, there is a simplified configuration at [`docker/compose-controller-spark-sql-single.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/compose-controller-spark-sql-single.yaml).
 
 Once started, the Pipelines Controller is available at `http://localhost:8090` and the Spark Thrift server is at `http://localhost:10001`.
 
