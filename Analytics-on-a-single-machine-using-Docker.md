@@ -32,13 +32,17 @@ DWH_ROOT="$(pwd)/my-amazing-data" docker-compose -f docker/compose-controller-sp
 
 ## Run the Single Machine configuration
 
-To bring up the configuration, run:
+To bring up the configuration for the first time or if you have run this container in the past and want to include new changes pulled into the repo, run:
+
+```
+docker-compose -f docker/compose-controller-spark-sql.yaml up --force-recreate --build
+```
+
+Alternatively, to run without rebuilding use:
 
 ```
 docker-compose -f docker/compose-controller-spark-sql.yaml up --force-recreate
 ```
-
-If you have run this container in the past and want to include new changes pulled into the repo, add the `--build` flag to rebuild the binaries.
 
 [`docker/compose-controller-spark-sql.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/compose-controller-spark-sql.yaml) also serves as a very simple example on how to integrate the Parquet output of Pipelines in a Spark cluster environment. Alternatively, there is a simplified configuration at [`docker/compose-controller-spark-sql-single.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/compose-controller-spark-sql-single.yaml).
 
