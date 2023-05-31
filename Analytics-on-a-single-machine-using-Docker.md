@@ -27,24 +27,24 @@ docker network inspect bridge --format='{{json .IPAM.Config}}'
 The Single Machine docker configuration uses two environment variables, `DWH_ROOT` and `PIPELINE_CONFIG`, whose default values are defined in the [.env](https://github.com/google/fhir-data-pipes/blob/master/docker/.env) file. To override them, set the variable before running the `docker-compose` command. For example, to override the `DWH_ROOT` environment variable, run the following:
 
 ```
-DWH_ROOT="$(pwd)/my-amazing-data" docker-compose -f docker/compose-controller-spark-sql.yaml up --force-recreate 
+DWH_ROOT="$(pwd)/my-amazing-data" docker-compose -f docker/compose-controller-spark-sql-single.yaml up --force-recreate 
 ```
 
 ## Run the Single Machine configuration
 
-To bring up the configuration for the first time or if you have run this container in the past and want to include new changes pulled into the repo, run:
+To bring up the [`docker/compose-controller-spark-sql-single.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/compose-controller-spark-sql-single.yaml) configuration for the first time or if you have run this container in the past and want to include new changes pulled into the repo, run:
 
 ```
-docker-compose -f docker/compose-controller-spark-sql.yaml up --force-recreate --build
+docker-compose -f docker/compose-controller-spark-sql-single.yaml up --force-recreate --build
 ```
 
 Alternatively, to run without rebuilding use:
 
 ```
-docker-compose -f docker/compose-controller-spark-sql.yaml up --force-recreate
+docker-compose -f docker/compose-controller-spark-sql-single.yaml up --force-recreate
 ```
 
-[`docker/compose-controller-spark-sql.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/compose-controller-spark-sql.yaml) also serves as a very simple example on how to integrate the Parquet output of Pipelines in a Spark cluster environment. Alternatively, there is a simplified configuration at [`docker/compose-controller-spark-sql-single.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/compose-controller-spark-sql-single.yaml).
+Alternatively, [`docker/compose-controller-spark-sql.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/compose-controller-spark-sql.yaml) serves as a very simple example on how to integrate the Parquet output of Pipelines in a Spark cluster environment.
 
 Once started, the Pipelines Controller is available at `http://localhost:8090` and the Spark Thrift server is at `http://localhost:10001`.
 
