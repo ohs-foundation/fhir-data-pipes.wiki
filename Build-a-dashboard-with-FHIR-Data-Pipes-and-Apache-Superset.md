@@ -133,9 +133,9 @@ The next chart shows the split of patients by gender as a pie chart.
 The next chart shows number of patients on HIV treatment by year and display
 that as a bar chart over time. The query is provided below.
 
-*   The code systems 1255% and 1266% refer to HIV\_Tx codes in the dataset
+*   The codes 1255% and 1266% refer to HIV\_Tx codes in the dataset.
 
-[Learn more about querying data in SQL-on-FHIR][7]
+[Learn more about querying data in SQL-on-FHIR][7].
 
 1.  Navigate back to SQL Lab. You should see the previous patient count query.
     *   If you'd like to keep the patient count query, make a new tab and set
