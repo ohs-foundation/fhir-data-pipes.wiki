@@ -65,6 +65,33 @@ try running `sudo chmod -R 755` on the Parquet file directory, by default locate
 
 Connect to the Spark Thrift server using a client that supports Apache Hive. For example, if using the JDBC driver, the URL should be `jdbc:hive2://localhost:10001`. The pipeline will automatically create `Patient`, `Encounter`, and `Observation` tables when run.
 
+Let's do some basic quality checks to make sure the data is uploaded properly (note
+table names are case insensitive):
+
+```hiveql
+SELECT COUNT(0) FROM Patient;
+```
+We should have exactly 79 patients:
+```
++-----------+
+| count(0)  |
++-----------+
+| 79        |
++-----------+
+```
+
+Doing the same for observations:
+```hiveql
+SELECT COUNT(0) FROM Observation;
+```
+```
++-----------+
+| count(0)  |
++-----------+
+| 17279     |
++-----------+
+```
+
 ## Best practices for querying exported Parquet files
 
 ### Handle nested fields
