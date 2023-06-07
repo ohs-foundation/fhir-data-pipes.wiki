@@ -98,7 +98,39 @@ Note that the synthetic sample data simulates HIV patients. Observations for HIV
 ]
 ```
 
+##### Flattening a resource table based on a field
+
+Let's say we are interested only in certain observation codes. For working with repeated fields
+like `Observation.code.coding` sometime it is easier to first "flatten" the table on that field.
+Conceptually this means that an Observation row with say 4 codes will be repeated 4 times
+where each row has exactly one of those 4 values. Here is a query that does that selecting only
+rows with "viral load" observations (code 856): 
+
+```hiveql
+SELECT O.id AS obs_id, OCC.`system`, OCC.code, O.status AS status, O.value.quantity.value AS value
+FROM Observation AS O LATERAL VIEW explode(code.coding) AS OCC 
+WHERE OCC.`system` = 'http://loinc.org'
+  AND OCC.code LIKE '856A%'
+LIMIT 4;
+```
+Sample output:
+```
++---------+-------------------+---------------------------------------+---------+-----------+
+| obs_id  |      system       |                 code                  | status  |   value   |
++---------+-------------------+---------------------------------------+---------+-----------+
+| 10393   | http://loinc.org  | 856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  | final   | 224650.0  |
+| 12446   | http://loinc.org  | 856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  | final   | 823010.0  |
+| 14456   | http://loinc.org  | 856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  | final   | 166100.0  |
+| 15991   | http://loinc.org  | 856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  | final   | 64630.0   |
++---------+-------------------+---------------------------------------+---------+-----------+
+
+```
+
 ##### Find patients with an observed viral load higher than a threshold
+Now, let's say we are interested only in cases with high viral load; and for each patient
+we need some demographic information too. We can use the flat table we created above and
+join it with the Patient resource table:
+
 
 ```hiveql
 SELECT P.id AS pid, P.name.family AS family, P.gender AS gender, O.id AS obs_id, OCC.`system`,
@@ -114,12 +146,14 @@ LIMIT 4;
 Sample output:
 
 ```
-pid  |family      |gender|obs_id|system          |code                                |status|value   |
------+------------+------+------+----------------+------------------------------------+------+--------+
-4765 |["Marks830"]|male  |6488  |http://loinc.org|856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA|final |860500.0|
-32085|["Ceja441"] |male  |33164 |http://loinc.org|856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA|final |404230.0|
-9357 |["Sauer652"]|male  |12338 |http://loinc.org|856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA|final |749860.0|
-8619 |["Rogahn59"]|male  |9638  |http://loinc.org|856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA|final |390490.0|
++--------+-----------------------------------+---------+---------+-------------------+---------------------------------------+---------+-----------+
+|  pid   |              family               | gender  | obs_id  |      system       |                 code                  | status  |   value   |
++--------+-----------------------------------+---------+---------+-------------------+---------------------------------------+---------+-----------+
+| 10091  | ["Fritsch593"]                    | male    | 10393   | http://loinc.org  | 856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  | final   | 224650.0  |
+| 11689  | ["Dickinson688"]                  | male    | 12446   | http://loinc.org  | 856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  | final   | 823010.0  |
+| 13230  | ["Jerde200","Ruecker817"]         | female  | 14456   | http://loinc.org  | 856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  | final   | 166100.0  |
+| 15315  | ["Pfeffer420","Pfannerstill264"]  | female  | 15991   | http://loinc.org  | 856AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  | final   | 64630.0   |
++--------+-----------------------------------+---------+---------+-------------------+---------------------------------------+---------+-----------+
 ```
 
 ##### Count all viral-load observations
@@ -139,9 +173,12 @@ FROM (
 Sample output:
 
 ```
-count(0)|
---------+
-     265|
++-----------+
+| count(0)  |
++-----------+
+| 265       |
++-----------+
+
 ```
 
 ### Use Views to reduce complexity
@@ -167,12 +204,12 @@ LIMIT 1;
 Sample output:
 
 ```
-obs_id|system          |code                                |status|value_code                          |patient_id|
-------+----------------+------------------------------------+------+------------------------------------+----------+
-86837 |http://loinc.org|1255AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA|final |1256AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA|83691     |
++---------+-------------------+---------------------------------------+---------+---------------------------------------+-------------+
+| obs_id  |      system       |                 code                  | status  |              value_code               | patient_id  |
++---------+-------------------+---------------------------------------+---------+---------------------------------------+-------------+
+| 33553   | http://loinc.org  | 1255AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  | final   | 1256AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA  | 32003       |
++---------+-------------------+---------------------------------------+---------+---------------------------------------+-------------+
 ```
-
-
 
 ##### Create a corresponding view
 
@@ -189,7 +226,6 @@ WHERE OCC.code LIKE '1255%'
 ```
 
 
-
 ##### Count cases of Anti-retroviral plans started in 2010
 
 ```hiveql
@@ -200,9 +236,12 @@ SELECT COUNT(0) FROM obs_arv_plan ;
 Sample output:
 
 ```
-count(0)|
---------+
-       4|
++-----------+
+| count(0)  |
++-----------+
+| 2         |
++-----------+
+
 ```
 
 
@@ -222,11 +261,11 @@ LIMIT 10;
 Sample output:
 
 ```
-pid  |family          |gender|num_start|
------+----------------+------+---------+
-83691|["Terry864"]    |male  |        1|
-39417|["VonRueden376"]|male  |        1|
-21485|["Terry864"]    |male  |        1|
-47696|["VonRueden376"]|male  |        1|
++--------+-------------------+---------+------------+
+|  pid   |      family       | gender  | num_start  |
++--------+-------------------+---------+------------+
+| 20375  | ["VonRueden376"]  | male    | 1          |
+| 32003  | ["Terry864"]      | male    | 1          |
++--------+-------------------+---------+------------+
 
 ```
