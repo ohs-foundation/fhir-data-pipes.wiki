@@ -160,6 +160,19 @@ that as a bar chart over time. The query is provided below.
     ORDER BY YEAR(date_time) ASC
     ```
 
+Using the modifiable pre-defined [flat views]((https://github.com/google/fhir-data-pipes/blob/master/query/queries_and_views.ipynb)
+), the same query can be simplified to the following:
+
+```
+SELECT COUNT(*), YEAR(o.obs_date)
+FROM observation_flat as o
+WHERE o.code LIKE '1255%'
+  AND o.val_code LIKE "1256%"
+  AND YEAR(o.obs_date) < 2023
+GROUP BY YEAR(o.obs_date)
+ORDER BY YEAR(o.obs_date) ASC
+```
+
 3.  Click **Run**. After a moment, the results of the query should appear.
 4.  In the **Results** section, click **Create Chart**. This brings you to a new
     chart page.
