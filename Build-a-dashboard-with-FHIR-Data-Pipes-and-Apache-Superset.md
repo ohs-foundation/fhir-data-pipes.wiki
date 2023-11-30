@@ -1,7 +1,10 @@
-Generating dashboards is a common task for many digital health projects. This
-tutorial shows you how to use [Apache Superset][1] with the FHIR Data Pipes
+Generating dashboards is a common task for many digital health projects. 
+
+This tutorial shows you how to use [Apache Superset][1] with the FHIR Data Pipes
 Single Machine Deployment to build a dynamic dashboard, but the principles
-should apply to any dashboard that supports Apache Spark SQL.
+should apply to any dashboard that supports Apache Spark SQL. 
+
+For example, [here is a qwiklab](https://ce.qwiklabs.com/ilt/classrooms/11961/focuses/76888) that uses the open source version of [Metabase](https://www.metabase.com/docs/latest/) for querying and visualziing data from the Spark SQL DWH
 
 ## Prerequisites
 
