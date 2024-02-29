@@ -15,10 +15,21 @@ To learn how the Pipelines Controller works on its own, [Try out the FHIR Pipeli
 
 Note: All file paths are relative to the root of the FHIR Data Pipes repository.
 
-Currently there are two modes for reading FHIR resources. One is a generic way that uses FHIR search API and can work for any FHIR server; the other uses direct DB access and is specific to HAPI FHIR servers. You need to configure only one of the following options:
+Currently there are two modes for reading FHIR resources. 
 
-1. For FHIR Search method: Open [`docker/config/application.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/application.yaml) and edit the value of `fhirServerUrl` to match the FHIR server you are connecting to. Comment out the `dbConfig` in this case.
-2. **OR** comment out `fhirServerUrl` and set `dbConfig` to the DB connection config file, e.g., [`docker/config/hapi-postgres-config_local.json`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/hapi-postgres-config_local.json); edit the values in this file to match the database for the FHIR server you are connecting to.
+1. Via FHIR search API that can work for any FHIR server
+2. Via direct DB access and is **specific to HAPI FHIR servers**. 
+
+**NOTE: You need to configure only one of the following options:**
+
+1. For FHIR Search API method: 
+* Open [`docker/config/application.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/application.yaml) and edit the value of `fhirServerUrl` to match the FHIR server you are connecting to. 
+* Comment out the `dbConfig` in this case.
+
+2. For direct DB access methof (only for HAPI FHIR Servers)
+* Comment out `fhirServerUrl`
+* Set `dbConfig` to the DB connection config file, e.g., [`docker/config/hapi-postgres-config_local.json`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/hapi-postgres-config_local.json); 
+* Edit the values in this file to match the database for the FHIR server you are connecting to.
 
 Note that with the default config, you will create both Parquet files (under `dwhRootPrefix`) and flattened views in the database configured by `sinkDbConfigPath` [here](https://github.com/google/fhir-data-pipes/blob/27d691e91d0fe6ef4c9624acba4e68bca145c973/docker/config/application.yaml#L42). If you don't need flattened views you can comment out that setting. If you do need them, make sure you create the DB referenced in the connection config file, e.g., with the following SQL query:
 ```sql
