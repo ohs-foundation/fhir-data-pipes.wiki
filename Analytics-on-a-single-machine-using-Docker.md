@@ -15,8 +15,16 @@ To learn how the Pipelines Controller works on its own, [Try out the FHIR Pipeli
 
 Note: All file paths are relative to the root of the FHIR Data Pipes repository.
 
-1. Open [`docker/config/application.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/application.yaml) and edit the value of `fhirServerUrl` to match the FHIR server you are connecting to.
-2. Open [`docker/config/hapi-postgres-config_local.json`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/hapi-postgres-config_local.json) and edit the values to match the FHIR server you are connecting to.
+Currently there are two modes for reading FHIR resources. One is a generic way that uses FHIR search API and can work for any FHIR server; the other uses direct DB access and is specific to HAPI FHIR servers. You need to configure only one of the following options:
+
+1. For FHIR Search method: Open [`docker/config/application.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/application.yaml) and edit the value of `fhirServerUrl` to match the FHIR server you are connecting to. Comment out the `dbConfig` in this case.
+2. **OR** comment out `fhirServerUrl` and set `dbConfig` to the DB connection config file, e.g., [`docker/config/hapi-postgres-config_local.json`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/hapi-postgres-config_local.json); edit the values in this file to match the database for the FHIR server you are connecting to.
+
+Note that with the default config, you will create both Parquet files (under `dwhRootPrefix`) and flattened views in the database configured by `sinkDbConfigPath` [here](https://github.com/google/fhir-data-pipes/blob/27d691e91d0fe6ef4c9624acba4e68bca145c973/docker/config/application.yaml#L42). If you don't need flattened views you can comment out that setting. If you do need them, make sure you create the DB referenced in the connection config file, e.g., with the following SQL query:
+```sql
+CREATE DATABASE views;
+```
+For documentation of all config parameters, see [here](https://github.com/google/fhir-data-pipes/blob/master/pipelines/controller/config/application.yaml).
 
 If you are using the [local test servers](https://github.com/google/fhir-data-pipes/wiki/Try-the-pipelines-using-local-test-servers), things should work with the default values. If not, use the IP address of the Docker default bridge network. To find it, run the following command and use the "Gateway" value:
 
