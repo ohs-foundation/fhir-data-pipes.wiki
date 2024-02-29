@@ -26,7 +26,7 @@ Currently there are two modes for reading FHIR resources.
 * Open [`docker/config/application.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/application.yaml) and edit the value of `fhirServerUrl` to match the FHIR server you are connecting to. 
 * Comment out the `dbConfig` in this case.
 
-2. For direct DB access methof (only for HAPI FHIR Servers)
+2. For direct DB access method:
 * Comment out `fhirServerUrl`
 * Set `dbConfig` to the DB connection config file, e.g., [`docker/config/hapi-postgres-config_local.json`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/hapi-postgres-config_local.json); 
 * Edit the values in this file to match the database for the FHIR server you are connecting to.
