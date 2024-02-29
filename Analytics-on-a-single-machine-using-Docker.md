@@ -43,7 +43,7 @@ If you are using the [local test servers](https://github.com/google/fhir-data-pi
 docker network inspect bridge --format='{{json .IPAM.Config}}'
 ```
 
-The Single Machine docker configuration uses two environment variables, `DWH_ROOT` and `PIPELINE_CONFIG`, whose default values are defined in the [.env](https://github.com/google/fhir-data-pipes/blob/master/docker/.env) file. To override them, set the variable before running the `docker-compose` command. For example, to override the `DWH_ROOT` environment variable, run the following:
+The Single Machine docker configuration uses two environment variables, `DWH_ROOT` and `PIPELINE_CONFIG`, whose default values are defined in the [.env](https://github.com/google/fhir-data-pipes/blob/master/docker/.env) file. _To override them_, set the variable before running the `docker-compose` command. For example, to override the `DWH_ROOT` environment variable, run the following:
 
 ```
 DWH_ROOT="$(pwd)/my-amazing-data" docker-compose -f docker/compose-controller-spark-sql-single.yaml up --force-recreate 
