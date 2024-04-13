@@ -17,14 +17,15 @@ Note: All file paths are relative to the root of the FHIR Data Pipes repository.
 
 **NOTE: You need to configure only one of the following options:**
 
+
 1. For FHIR Search API (works for any FHIR server): 
-* Open [`docker/config/application.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/application.yaml) and edit the value of `fhirServerUrl` to match the FHIR server you are connecting to. 
-* Comment out the `dbConfig` in this case.
+   * Open [`docker/config/application.yaml`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/application.yaml) and edit the value of `fhirServerUrl` to match the FHIR server you are connecting to. 
+   * Comment out the `dbConfig` in this case.
 
 2. For direct DB access (specific to HAPI FHIR servers):
-* Comment out `fhirServerUrl`
-* Set `dbConfig` to the DB connection config file, e.g., [`docker/config/hapi-postgres-config_local.json`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/hapi-postgres-config_local.json); 
-* Edit the values in this file to match the database for the FHIR server you are connecting to.
+   * Comment out `fhirServerUrl`
+   * Set `dbConfig` to the DB connection config file, e.g., [`docker/config/hapi-postgres-config_local.json`](https://github.com/google/fhir-data-pipes/blob/master/docker/config/hapi-postgres-config_local.json); 
+   * Edit the values in this file to match the database for the FHIR server you are connecting to.
 
 ### Flattened views
 
@@ -38,8 +39,6 @@ which you can run in Postgres like this:
 ```shell
 PGPASSWORD=admin psql -h 127.0.0.1 -p 5432 -U admin postgres -c "CREATE DATABASE views"
 ```
-
-
 
 For documentation of all config parameters, see [here](https://github.com/google/fhir-data-pipes/blob/master/pipelines/controller/config/application.yaml).
 
